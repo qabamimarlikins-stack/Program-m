@@ -8,6 +8,7 @@ import android.graphics.*;
 import android.net.Uri;
 import android.os.*;
 import android.print.PrintManager;
+import android.print.PrintAttributes;
 import android.provider.MediaStore;
 import android.util.AtomicFile;
 import android.util.Base64;
