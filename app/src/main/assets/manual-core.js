@@ -1,0 +1,24 @@
+'use strict';
+const RoofSketch=(()=>{
+const E=1e-7,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],cross=(a,b)=>a[0]*b[1]-a[1]*b[0],dot=(a,b)=>a[0]*b[0]+a[1]*b[1],lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],signed=p=>p.reduce((s,a,i)=>s+cross(a,p[(i+1)%p.length]),0)/2;
+function on(p,a,b){let v=sub(b,a),q=sub(p,a);return Math.abs(cross(v,q))<=E*Math.max(1,dist(a,b))&&dot(q,v)>=-E&&dot(q,v)<=dot(v,v)+E}
+function contains(p,q){return RoofCore.inside(p,q)||p.some((a,i)=>on(q,a,p[(i+1)%p.length]))}
+function param(p,a,b){let d=sub(b,a);return dot(sub(p,a),d)/dot(d,d)}
+function clean(p){let out=[];for(let q of p)if(!out.length||dist(q,out[out.length-1])>E)out.push(q);if(out.length>1&&dist(out[0],out[out.length-1])<E)out.pop();return out}
+function split(foot,lines){foot=clean(foot);if(!RoofCore.valid(foot))throw Error('Dış sınır geçerli kapalı çokgen olmalı.');if(foot.length+lines.length>180)throw Error('Çok fazla çizgi; daha küçük bölgelere ayırın.');
+let segs=foot.map((a,i)=>({a,b:foot[(i+1)%foot.length],type:'eave',ts:[0,1]}));for(let l of lines){if(dist(l.a,l.b)<.001)throw Error('Çok kısa kırma çizgisi.');if(!contains(foot,l.a)||!contains(foot,l.b))throw Error('Kırma/mahya uçları dış sınırın içinde olmalı.');segs.push({...l,ts:[0,1]})}
+for(let i=0;i<segs.length;i++)for(let j=i+1;j<segs.length;j++){let p=segs[i],q=segs[j],r=sub(p.b,p.a),s=sub(q.b,q.a),d=cross(r,s),ab=sub(q.a,p.a);if(Math.abs(d)>E){let t=cross(ab,s)/d,u=cross(ab,r)/d;if(t>=-E&&t<=1+E&&u>=-E&&u<=1+E){p.ts.push(Math.max(0,Math.min(1,t)));q.ts.push(Math.max(0,Math.min(1,u)))}}else if(Math.abs(cross(ab,r))<E){for(let x of [q.a,q.b])if(on(x,p.a,p.b))p.ts.push(param(x,p.a,p.b));for(let x of [p.a,p.b])if(on(x,q.a,q.b))q.ts.push(param(x,q.a,q.b));}}
+let nodes=[],lookup=new Map,edges=new Map;const node=p=>{let k=p.map(x=>Math.round(x/E)).join(',');if(!lookup.has(k)){lookup.set(k,nodes.length);nodes.push({p,adj:[]})}return lookup.get(k)};
+for(let seg of segs){let ts=[...seg.ts].sort((a,b)=>a-b).filter((t,i,a)=>i===0||t-a[i-1]>E);for(let i=1;i<ts.length;i++){let a=lerp(seg.a,seg.b,ts[i-1]),b=lerp(seg.a,seg.b,ts[i]);if(dist(a,b)<E)continue;if(seg.type!=='eave'&&!contains(foot,lerp(a,b,.5)))throw Error('Bir kırma çizgisi çatı dışında kalıyor.');let u=node(a),v=node(b);if(u===v)continue;let k=[Math.min(u,v),Math.max(u,v)].join(':');if(edges.has(k)){let old=edges.get(k);if(old.type!==seg.type&&old.type!=='eave'&&seg.type!=='eave')throw Error('Çakışan farklı kırma çizgileri.');if(seg.type==='eave')old.type='eave';continue}edges.set(k,{u,v,type:seg.type});nodes[u].adj.push(v);nodes[v].adj.push(u)}}
+for(let n of nodes)n.adj.sort((a,b)=>Math.atan2(nodes[a].p[1]-n.p[1],nodes[a].p[0]-n.p[0])-Math.atan2(nodes[b].p[1]-n.p[1],nodes[b].p[0]-n.p[0]));
+let seen=new Set,faces=[],used=new Map;
+for(let [u,n] of nodes.entries())for(let v of n.adj){let first=u+':'+v;if(seen.has(first))continue;let cycle=[],a=u,b=v;for(let step=0;step<edges.size*2+4;step++){let key=a+':'+b;if(seen.has(key)){if(key!==first)throw Error('Kapalı olmayan çizgi bağlantısı.');break}seen.add(key);cycle.push(a);let adj=nodes[b].adj,i=adj.indexOf(a);if(i<0)throw Error('Bağlantı kurulamadı.');let c=adj[(i-1+adj.length)%adj.length];a=b;b=c}
+let poly=cycle.map(i=>nodes[i].p);if(signed(poly)<=E)continue;if(new Set(cycle).size!==cycle.length||!RoofCore.valid(poly))throw Error('Boşta kalan veya kapalı yüz oluşturmayan kırma çizgisi var.');let edgeList=cycle.map((x,i)=>{let y=cycle[(i+1)%cycle.length],k=[Math.min(x,y),Math.max(x,y)].join(':');used.set(k,(used.get(k)||0)+1);return {a:nodes[x].p,b:nodes[y].p,type:edges.get(k).type}});faces.push({p:poly,edges:edgeList})}
+for(let [k,e] of edges)if(e.type!=='eave'&&(used.get(k)||0)!==2)throw Error('Bir kırma/mahya çizgisi iki kapalı yüzü ayırmıyor; uçları birleştir.');
+let A=RoofCore.area(foot),B=faces.reduce((s,f)=>s+RoofCore.area(f.p),0);if(Math.abs(A-B)>Math.max(.0001,A*1e-6))throw Error('Yüz toplamı dış sınır alanına eşit değil. Çizgileri kontrol edin.');
+return {faces,area:A};
+}
+function suggest(face,pitch,base){let e=face.edges.filter(x=>x.type==='eave').sort((a,b)=>dist(b.a,b.b)-dist(a.a,a.b))[0];if(!e)return{dir:0,pitch,base,review:true};let v=sub(e.b,e.a),angle=(Math.atan2(v[0],-v[1])*180/Math.PI+360)%360;return{dir:angle,pitch,base,review:true}}
+function snap(p,foot,lines,tol,grid){let segs=foot.length>1?foot.slice(0,-1).map((a,i)=>({a,b:foot[i+1]})):[];if(foot.length>=3)segs.push({a:foot[foot.length-1],b:foot[0]});segs.push(...lines);let best=null,d=tol;for(let a of [...foot,...lines.flatMap(l=>[l.a,l.b])]){let x=dist(a,p);if(x<d){d=x;best=a}}for(let s of segs){let t=Math.max(0,Math.min(1,param(p,s.a,s.b)));let q=lerp(s.a,s.b,t),x=dist(q,p);if(x<d){d=x;best=q}}return best?best.slice():p.map(x=>Math.round(x/grid)*grid)}
+return{split,suggest,snap,dist,signed,contains};
+})();if(typeof module!=='undefined')module.exports=RoofSketch;

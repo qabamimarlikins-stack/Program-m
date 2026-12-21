@@ -10,3 +10,17 @@ const pack=R.pack([2,2,2,7],6,.003,.05);assert.equal(pack.bins.length,2);assert.
 assert.equal(R.valid([[0,0],[3,3],[0,3],[3,0]]),false);
 const a=R.report([L],config);assert.ok(a.parts.length>0);approx(a.sheets.reduce((s,x)=>s+x.used,0),12);
 console.log('13 kontrol geçti: beşik, tek eğim, kırma, teras, girintili yüz, boşluk, levha yerleşimi, kesim ve geometrik kontrol.');
+
+global.RoofCore=require('../app/src/main/assets/core.js');
+const S=require('../app/src/main/assets/manual-core.js');
+const foot=[[0,0],[10,0],[10,6],[0,6]];
+const ridge={a:[0,3],b:[10,3],type:'ridge'};
+const assert2=require('node:assert/strict');
+assert2.equal(S.split(foot,[]).faces.length,1);
+let g=S.split(foot,[ridge]);assert2.equal(g.faces.length,2);assert2.equal(g.area,60);assert2.deepEqual(g.faces.map(f=>S.suggest(f,10,3).dir),[90,270]);
+let skHip=S.split(foot,[{a:[3,3],b:[7,3],type:'ridge'},...[[0,0],[0,6],[10,0],[10,6]].map((a,i)=>({a,b:i<2?[3,3]:[7,3],type:'hip'}))]);assert2.equal(skHip.faces.length,4);assert2.equal(skHip.faces.reduce((s,f)=>s+RoofCore.area(f.p),0),60);
+let skL=[[0,0],[10,0],[10,4],[6,4],[6,8],[0,8]];assert2.equal(S.split(skL,[{a:[0,4],b:[6,4],type:'valley'}]).faces.length,2);
+assert2.throws(()=>S.split(foot,[{a:[0,3],b:[5,3],type:'hip'}]));
+assert2.throws(()=>S.split(skL,[{a:[10,3],b:[5,8],type:'hip'}]));
+assert2.equal(S.split(foot,[ridge,{a:[5,0],b:[5,6],type:'split'}]).faces.length,4);
+console.log('Elle çizim: 10 kontrol geçti (tek yüz, beşik, kırma, L çatı, kesişim, hatalı bağlantı).');
