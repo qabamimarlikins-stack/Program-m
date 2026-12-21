@@ -1,0 +1,16 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync('app/src/main/assets/app.js','utf8');
+const ctx=vm.createContext({Math,Number,Map,Array,Intl});
+vm.runInContext("const fmt=(x,d=2)=>Number(x||0).toLocaleString('tr-TR',{maximumFractionDigits:d});"+source.slice(source.indexOf('const grid='),source.indexOf('function calculate()')),ctx);
+const r=s=>vm.runInContext(s,ctx);
+r("const c={width:10,length:6,eave:0,slope:0.1,shape:'gable',mode:'wood',holes:0,waste:0.05,rafterGap:0.4,purlinGap:1.5,postGap:1.5,postBase:.2,posts:true,members:[['Mertek','5×10',5,10,6,0],['Aşık','10×10',10,10,6,0],['Direk','10×10',10,10,3,0]],osb:true,membrane:true,panel:false,osbW:1.25,osbL:2.5,osbT:11,osbPrice:100,memW:1,memL:10,memOverlap:.1,memEnd:.1,memLayers:1,memPrice:100,panelW:1,panelPrice:0};const out=measureMaterials(c)");
+assert.ok(Math.abs(r('out.g.gross')-60*Math.sqrt(1.01))<1e-8);
+assert.equal(r('out.g.groups[0].pieces[0].n'),32);
+assert.equal(r('out.g.pgrid.length'),9);
+assert.equal(r("out.r.find(x=>x.name==='OSB').order"),'21 levha');
+assert.equal(r("out.r.find(x=>x.name==='Membran').order"),'8 rulo');
+assert.equal(r("pack([{len:7,n:2}],6).long.length"),1);
+assert.equal(r("pack([{len:2,n:3}],6).bars"),2);
+assert.equal(r("geometry({...c,shape:'mono'}).groups[0].pieces[0].n"),16);
+assert.ok(r('geometry({...c,holes:10}).net')<r('out.g.net'));
+console.log('9 metraj kontrolleri geçti: eğimli alan, mertek, aşık, OSB, membran, stok boyu, kesim, tek eğim ve boşluk.');

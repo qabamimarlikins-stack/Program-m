@@ -1,12 +1,4 @@
-# Denge Android
-
-Türkçe Android kişisel yaşam planlayıcısı. Karacabey namaz takibi, iş hedefleri, kişisel bakım ve pazar dinlenme günü. Spor ve giyim önerisi yok. Ayarlar ve işaretler yalnızca cihazda saklanır.
-
-## Kurulum
-GitHub Releases sayfasındaki Denge.apk dosyasını indirip Android cihazında aç. APK kişisel test için debug imzalıdır (Android 8 ve üzeri).
-
-## Kullanım
-İş başlangıcını Ayarlar bölümünden belirle. Eve varış 19.30, yol 15 dakika. Önceden yüklenmiş 19 Aralık 2026–18 Ocak 2027 vakitlerini Diyanet sayfasıyla karşılaştır. Sonraki tarihlerde Diyanet bağlantısından kontrol ederek Vakitleri düzenle düğmesiyle güncel veriyi gir. Uygulama otomatik vakit indirmez. Hatırlatmaları etkinleştir düğmesi seçili tarihten sonraki yedi günün mevcut vakitlerini ve saatli görevlerini 10 dakika önceden planlar. Her hafta ve saatler değiştiğinde yenile. Android bildirim ve kesin alarm izinlerini aç; cihazın bildirim sesi ve pil ayarlarını kontrol et.
-
-## Derleme
-GitHub Actions → Denge Android APK. Başarılı çalıştırmada Denge.apk hem release hem de 30 günlük artifact olarak sunulur.
+# ALPEREN Çatı Pro
+Türkçe, çevrimdışı çatı metraj ve görselleştirme uygulaması. Beşik ve tek eğimli dikdörtgen bölgeler için tahmini taşıyıcı yerleşimi, ahşap hacmi, kullanıcı kg/m girerse çelik ağırlığı, OSB/membran/panel alan ve sipariş tahmini, 3D döndürme, katmanlar ve boy boyunca kırpma. Kesim listesi stok boyundan uzun parçaları ayrıca uyarır; ek tasarımı yapmaz.
+PDF seçme, sayfa render ve PDFBox metin ölçü adayları; geometrik doğrulama için iki noktalı ölçek kalibrasyonu. ASCII DXF sadece LINE katman özeti; DWG doğrudan desteklenmez. PDF taramalarında metin OCR yok, ölçekle elle ölçüm yapılır. Çatı bölgeleri ayrı ayrı hesaplanır; boşluklar kaplama alanından düşülür fakat taşıyıcıdan otomatik çıkarılmaz. Otomatik kırma / karma çatı veya çelik makas tasarımı yoktur. Statik tasarım aracı değildir; satın almadan önce onaylı proje ve tedarikçi ölçüleri kontrol edilmelidir.
+APK: GitHub Actions başarılı işinin Artifacts bölümünden ALPEREN-Cati-Pro. Android 6+ ve güncel System WebView önerilir. Debug test imzası. Kayıtları JSON yedekleyin; asıl PDF ayrı saklanır. Proje verisi GitHub'a gönderilmez.
