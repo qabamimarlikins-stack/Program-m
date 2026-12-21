@@ -1,0 +1,17 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const elements=new Map();const storage=new Map();
+const ctx=vm.createContext({console,Intl,Date,Math,JSON,Number,Object,Array,String,RegExp,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},document:{getElementById(k){if(!elements.has(k))elements.set(k,{innerHTML:'',style:{}});return elements.get(k)}},window:{},setTimeout:()=>{},alert:()=>{}});
+vm.runInContext(fs.readFileSync('app/src/main/assets/app.js','utf8'),ctx);
+const run=s=>vm.runInContext(s,ctx);
+assert.equal(run('wageDue({days:0.5,rate:2000,overtime:100,advance:250,paid:100})'),750);
+assert.equal(run("parseReceipt('MARKET\\nGENEL TOPLAM 1.245,50\\n21.12.2026').amount"),'1245.50');
+assert.equal(run("parseReceipt('MARKET\\nGENEL TOPLAM 1.245,50\\n21.12.2026').date"),'2026-12-21');
+run("db.cash=[{id:'a',site:'site1',date:'2026-12-21',kind:'Gelir',amount:1000},{id:'b',site:'site1',date:'2026-12-21',kind:'Gider',amount:200}];db.fuel=[{id:'c',site:'site1',date:'2026-12-21',amount:100}]");
+assert.equal(run("totals('2026-12-21','2026-12-21').expense"),300);
+assert.equal(run("totals('2026-12-21','2026-12-21').income"),1000);
+run("site='different'");assert.equal(run("totals('2026-12-21','2026-12-21').expense"),0);
+assert.equal(run('persist()'),true);assert.ok(storage.get('alperen').includes('"id":"c"'));
+assert.throws(()=>run('validate({version:9})'));
+assert.equal(run("safePhoto('javascript:alert(1)')"),'');
+assert.equal(run("esc('<script>')"),'&lt;script&gt;');
+console.log('9 checks passed: wage, OCR amount and date, totals, filter, persistence, backup version, photo and HTML safety.');
