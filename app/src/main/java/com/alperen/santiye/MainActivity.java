@@ -48,6 +48,7 @@ public class MainActivity extends FragmentActivity {
   web.getSettings().setAllowContentAccess(false);
   web.getSettings().setBlockNetworkLoads(true);
   web.addJavascriptInterface(new Bridge(),"Native");
+  web.setWebChromeClient(new WebChromeClient());
   web.setWebViewClient(new WebViewClient(){
     @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
   });
