@@ -25,8 +25,8 @@ public class MainActivity extends Activity {
  class Bridge {
  @JavascriptInterface public void pick(){runOnUiThread(()->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,1);});}
  @JavascriptInterface public void page(int n){worker.execute(()->renderPdf(n));}
- @JavascriptInterface public synchronized String load(){return getPreferences(0).getString("project","");}
- @JavascriptInterface public synchronized boolean save(String s){return getPreferences(0).edit().putString("project",s).commit();}
+ @JavascriptInterface public synchronized String load(){return getPreferences(0).getString("project_v2","");}
+ @JavascriptInterface public synchronized boolean save(String s){return getPreferences(0).edit().putString("project_v2",s).commit();}
  @JavascriptInterface public void restore(){runOnUiThread(()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE),3));}
  @JavascriptInterface public void exportFile(String name,String mime,String data){runOnUiThread(()->{outData=data;startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(mime).addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,name),2);});}
  @JavascriptInterface public void print(){runOnUiThread(()->((PrintManager)getSystemService(PRINT_SERVICE)).print("ALPEREN Çatı Metrajı",web.createPrintDocumentAdapter("ALPEREN Çatı"),new PrintAttributes.Builder().build()));}
