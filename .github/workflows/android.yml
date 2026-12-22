@@ -1,4 +1,4 @@
-name: ALPEREN Çatı Pro APK
+name: İZOTER ÇATI APK
 on:
   push:
     branches: [alperen-cati]
@@ -32,9 +32,9 @@ jobs:
       - run: gradle --no-daemon assembleDebug lintDebug
       - run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/ALPEREN-Cati-Pro-v4.3.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose dist/ALPEREN-Cati-Pro-v4.3.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/IZOTER-Cati-v4.3.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose dist/IZOTER-Cati-v4.3.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: ALPEREN-Cati-Pro-v4.3
-          path: dist/ALPEREN-Cati-Pro-v4.3.apk
+          name: IZOTER-Cati-v4.3
+          path: dist/IZOTER-Cati-v4.3.apk
