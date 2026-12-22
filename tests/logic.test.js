@@ -26,3 +26,24 @@ assert2.equal(S.split(foot,[ridge,{a:[5,0],b:[5,6],type:'split'}]).faces.length,
 console.log('Elle çizim: 10 kontrol geçti (tek yüz, beşik, kırma, L çatı, kesişim, hatalı bağlantı).');
 
 let steel=JSON.parse(JSON.stringify(config));steel.material='steel';for(let k of Object.keys(steel.members))steel.members[k].kg=0;let sr=R.report(gable,steel);approx(sr.rows[0].quantity,sr.rows[0].net);assert.equal(sr.rows[0].unit,'m');assert(sr.rows[0].pieceCount>0);approx(sr.rows[0].orderQuantity,sr.rows[0].order*steel.members.Mertek.stock);for(let k of Object.keys(steel.members))steel.members[k].kg=2;let sr2=R.report(gable,steel);approx(sr2.rows[0].quantity,sr.rows[0].quantity);console.log('Çelik net metre, stok metre ve parça adedi doğrulandı.');
+
+// Regression: rounded lengths from the reported 178.691 m², two-face roof.
+const pdfLengths=[[12.061, 12.055, 12.049, 12.043, 12.037, 12.031, 11.741, 11.735, 11.728, 11.722, 10.789, 10.771, 10.752, 10.734, 10.679, 10.63, 10.383, 9.738, 9.653, 9.58, 9.035, 8.965, 8.894, 7.585, 7.338, 6.83, 4.641, 4.626, 4.619, 4.598, 4.596, 4.584, 4.573, 4.571, 4.553, 4.55, 4.548, 4.543, 4.542, 4.516, 4.499, 4.492, 4.488, 4.461, 4.457, 4.436, 4.434, 4.415, 4.406, 4.379, 4.373, 4.33, 4.288, 4.246, 4.209, 4.18, 4.15, 4.121, 4.092, 4.063, 4.033, 4.004, 3.975, 3.669, 3.355, 3.255, 3.081, 2.277, 0.0, 0.0, 0.0, 0.0, 1.937, 0.751, 1.627], [9.523, 9.458, 9.382, 9.374, 9.034, 8.984, 8.858, 8.683, 8.311, 8.204, 8.176, 7.83, 5.569, 5.356, 4.431, 3.16, 0.222, 0.0, 0.0, 0.0, 0.0]];
+const pdfR=pdfLengths.map(p=>R.pack(p,3,.003,.05));
+assert.equal(pdfR[0].long.length,67);assert.equal(pdfR[1].long.length,16);
+for(let i=0;i<2;i++){const b=pdfR[i];assert(b.buy*3>=pdfLengths[i].reduce((a,x)=>a+x,0));assert(b.bins.every(x=>x.parts.every(p=>p>=.0005)&&x.left>=0));assert.equal(b.buy,b.bins.length+b.longStock+b.reserve);}
+assert.equal(R.coverageOrder(178.691,1.22*2.44,.05),64);
+assert.equal(R.coverageOrder(178.691,(1-.1)*(10-.1),.05),22);
+assert.equal(R.coverageOrder(178.691,(1-.1)*(10-.1),.05,2),43);
+assert.equal(R.pack([3,3,0,1e-9],3,.003,0).buy,2);
+let costs=structuredClone(config);costs.posts=true;costs.members.Mertek.stock=3;costs.members.Aşık.stock=3;costs.members.Mertek.price=15000;costs.members.Aşık.price=15000;costs.members.Direk.price=15000;costs.op=950;costs.mp=1800;
+const f43=R.presets('gable',10,6,10,.2),r43=R.report(f43,costs);
+approx(r43.planNet,60);approx(r43.net,60*Math.sqrt(1.01));
+assert(r43.rows.find(x=>x.name==='Direk').order>0);
+for(let x of r43.rows.filter(x=>x.orderUnit==='boy')){assert(x.orderQuantity+1e-8>=x.quantity);approx(x.cost,x.orderQuantity*15000);}
+approx(r43.total,r43.rows.reduce((s,x)=>s+x.cost,0));
+assert(r43.parts.every(x=>x.len>=.0005));
+assert(R.report(f43,{...costs,posts:false}).warnings.some(x=>x.includes('Direk hesabı kapalı')));
+const postKeys=r43.parts.filter(x=>x.role==='Direk').map(p=>p.b.map(v=>Math.round(v*1000)).join(','));assert.equal(new Set(postKeys).size,postKeys.length);
+console.log('4.3 regression: PDF lengths / no zero cut / long stock / fire / covering / posts / area / cost passed.');
+console.log('PDF 5% budget:',pdfR.map(b=>({buy:b.buy,longStock:b.longStock,reserve:b.reserve})), '64 OSB / 22 membrane');
