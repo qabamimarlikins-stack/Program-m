@@ -26,15 +26,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts --omit=optional
       - run: npm test
       - run: npm run build
       - run: gradle --no-daemon assembleDebug lintDebug
       - run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/ALPEREN-Cati-Pro-v4.1.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose dist/ALPEREN-Cati-Pro-v4.1.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/ALPEREN-Cati-Pro-v4.2.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose dist/ALPEREN-Cati-Pro-v4.2.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: ALPEREN-Cati-Pro-v4.1
-          path: dist/ALPEREN-Cati-Pro-v4.1.apk
+          name: ALPEREN-Cati-Pro-v4.2
+          path: dist/ALPEREN-Cati-Pro-v4.2.apk

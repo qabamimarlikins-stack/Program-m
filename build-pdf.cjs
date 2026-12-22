@@ -1,0 +1,1 @@
+const fs=require('fs'),p=require('path');let dest='app/src/main/assets/pdf';fs.mkdirSync(dest,{recursive:true});for(let f of ['pdf.min.mjs','pdf.worker.min.mjs'])fs.copyFileSync(p.join('node_modules/pdfjs-dist/legacy/build',f),p.join(dest,f));fs.copyFileSync('node_modules/pdfjs-dist/LICENSE',p.join(dest,'LICENSE'));
