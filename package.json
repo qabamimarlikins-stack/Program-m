@@ -1,0 +1,12 @@
+{
+  "name": "alperen-cati-pro",
+  "version": "4.0.0",
+  "scripts": {
+    "test": "node tests/logic.test.js && node tests/cad.test.js",
+    "build": "node build-cad.cjs"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@mlightcad/libredwg-web": "0.9.17"
+  }
+}
