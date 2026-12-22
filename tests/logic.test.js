@@ -24,3 +24,5 @@ assert2.throws(()=>S.split(foot,[{a:[0,3],b:[5,3],type:'hip'}]));
 assert2.throws(()=>S.split(skL,[{a:[10,3],b:[5,8],type:'hip'}]));
 assert2.equal(S.split(foot,[ridge,{a:[5,0],b:[5,6],type:'split'}]).faces.length,4);
 console.log('Elle çizim: 10 kontrol geçti (tek yüz, beşik, kırma, L çatı, kesişim, hatalı bağlantı).');
+
+let steel=JSON.parse(JSON.stringify(config));steel.material='steel';for(let k of Object.keys(steel.members))steel.members[k].kg=0;let sr=R.report(gable,steel);approx(sr.rows[0].quantity,sr.rows[0].net);assert.equal(sr.rows[0].unit,'m');assert(sr.rows[0].pieceCount>0);approx(sr.rows[0].orderQuantity,sr.rows[0].order*steel.members.Mertek.stock);for(let k of Object.keys(steel.members))steel.members[k].kg=2;let sr2=R.report(gable,steel);approx(sr2.rows[0].quantity,sr.rows[0].quantity);console.log('Çelik net metre, stok metre ve parça adedi doğrulandı.');
