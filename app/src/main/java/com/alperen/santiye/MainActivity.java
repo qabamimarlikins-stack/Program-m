@@ -73,7 +73,7 @@ public class MainActivity extends FragmentActivity {
    }
    @Override public void onAuthenticationError(int c,CharSequence msg){if(!enable)finish();}
   });
-  prompt.authenticate(new BiometricPrompt.PromptInfo.Builder().setTitle("ALPEREN güvenli giriş").setSubtitle("Parmak izi veya telefon ekran kilidi").setAllowedAuthenticators(flags).build());
+  prompt.authenticate(new BiometricPrompt.PromptInfo.Builder().setTitle("İZOTER KASA güvenli giriş").setSubtitle("Parmak izi veya telefon ekran kilidi").setAllowedAuthenticators(flags).build());
  }
  void toast(String s){runOnUiThread(()->Toast.makeText(this,s,Toast.LENGTH_LONG).show());}
  String read(InputStream in)throws IOException{try(InputStream source=in; ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[8192];int n;while((n=source.read(b))!=-1){out.write(b,0,n);if(out.size()>100*1024*1024)throw new IOException("Dosya çok büyük");}return out.toString("UTF-8");}}
@@ -86,10 +86,10 @@ public class MainActivity extends FragmentActivity {
    }else{i=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE);}
    startActivityForResult(i,camera?11:12);
   }catch(Exception e){toast("Kamera veya galeri açılamadı.");}});}
-  @JavascriptInterface public void backup(String data){create("ALPEREN-yedek.json","application/json",data,21);}
+  @JavascriptInterface public void backup(String data){create("IZOTER-KASA-yedek.json","application/json",data,21);}
   @JavascriptInterface public void restore(){runOnUiThread(()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE),22));}
-  @JavascriptInterface public void excel(String data){create("ALPEREN-rapor.csv","text/csv",data,23);}
-  @JavascriptInterface public void pdf(){runOnUiThread(()->((PrintManager)getSystemService(PRINT_SERVICE)).print("ALPEREN Rapor",web.createPrintDocumentAdapter("ALPEREN Rapor"),new PrintAttributes.Builder().build()));}
+  @JavascriptInterface public void excel(String data){create("IZOTER-KASA-rapor.csv","text/csv",data,23);}
+  @JavascriptInterface public void pdf(){runOnUiThread(()->((PrintManager)getSystemService(PRINT_SERVICE)).print("İZOTER KASA Rapor",web.createPrintDocumentAdapter("İZOTER KASA Rapor"),new PrintAttributes.Builder().build()));}
   @JavascriptInterface public void secure(){runOnUiThread(()->authenticate(true));}
   @JavascriptInterface public void reminders(String records){try{ReminderReceiver.sync(MainActivity.this,records);}catch(Exception e){toast("Hatırlatıcılar ayarlanamadı.");}}
  }

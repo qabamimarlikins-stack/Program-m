@@ -12,10 +12,10 @@ public class ReminderReceiver extends BroadcastReceiver {
   p.edit().putString("list",data).apply();
  }
  @Override public void onReceive(Context c,Intent i){
-  NotificationManager m=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);if(Build.VERSION.SDK_INT>=26)m.createNotificationChannel(new NotificationChannel("reminders","ALPEREN Hatırlatmalar",NotificationManager.IMPORTANCE_HIGH));
+  NotificationManager m=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);if(Build.VERSION.SDK_INT>=26)m.createNotificationChannel(new NotificationChannel("reminders","İZOTER KASA Hatırlatmalar",NotificationManager.IMPORTANCE_HIGH));
   PendingIntent launch=PendingIntent.getActivity(c,0,new Intent(c,MainActivity.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
   Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,"reminders"):new Notification.Builder(c);
-  b.setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("ALPEREN Hatırlatma").setContentText(i.getStringExtra("title")).setContentIntent(launch).setAutoCancel(true).setDefaults(Notification.DEFAULT_ALL);
+  b.setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("İZOTER KASA Hatırlatma").setContentText(i.getStringExtra("title")).setContentIntent(launch).setAutoCancel(true).setDefaults(Notification.DEFAULT_ALL);
   try{m.notify(i.getDataString().hashCode(),b.build());}catch(SecurityException ignored){}
  }
 }
