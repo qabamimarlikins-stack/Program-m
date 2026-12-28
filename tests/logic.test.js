@@ -15,3 +15,18 @@ assert.throws(()=>run('validate({version:9})'));
 assert.equal(run("safePhoto('javascript:alert(1)')"),'');
 assert.equal(run("esc('<script>')"),'&lt;script&gt;');
 console.log('9 checks passed: wage, OCR amount and date, totals, filter, persistence, backup version, photo and HTML safety.');
+
+run("site='all';db.staff=[{id:'p1',name:'Ali',site:'site1',rate:1000},{id:'p2',name:'Veli',site:'site1',rate:1500}];db.wages=[{id:'w1',person:'p1',date:'2026-12-28',site:'site1',days:1,rate:1000,advance:200,paid:0},{id:'w2',person:'p2',date:'2026-12-28',site:'site1',days:0.5,rate:1500,advance:0,paid:0},{id:'w3',person:'p1',date:'2026-12-27',site:'site1',days:0,rate:1000,advance:100,paid:0}]");
+assert.equal(run("personTotals(db.wages,'p1').due"),700);
+assert.equal(run("personTotals(db.wages,'p2').due"),750);
+assert.equal(run("personTotals(db.wages,'p1').days"),1);
+assert.equal(run("personTotals(db.wages,'p2').days"),.5);
+assert.equal(run("personTotals(db.wages,'p1').advance"),300);
+assert.ok(run("listPage('wages')").includes('Ali'));
+assert.ok(run("listPage('staff')").includes('Yevmiye hesabını gör'));
+run("wagePerson='p2';wageDate='2026-12-28'");assert.equal(run("wageRows().length"),1);
+assert.equal(run("displayTitle('wages',db.wages[1])"),'Veli');
+console.log('Person-specific wage tests passed');
+
+run("db.cash=[{id:'a',site:'site1',date:'2026-12-28',kind:'Gelir',amount:1000},{id:'b',site:'site2',date:'2026-12-28',kind:'Gider',amount:200}];db.fuel=[{id:'c',site:'site2',date:'2026-12-28',vehicle:'TEST PLAKA',amount:100}];site='site1'");
+assert.equal(run("sharedCash().balance"),700);run("site='all'");assert.equal(run("sharedCash().balance"),700);assert.ok(run("listPage('cash')").includes('TEST PLAKA'));assert.ok(run("home()").includes('Ortak kasa'));console.log('Shared cash tests passed');
