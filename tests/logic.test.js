@@ -28,5 +28,5 @@ run("wagePerson='p2';wageDate='2026-12-28'");assert.equal(run("wageRows().length
 assert.equal(run("displayTitle('wages',db.wages[1])"),'Veli');
 console.log('Person-specific wage tests passed');
 
-run("db.cash=[{id:'a',site:'site1',date:'2026-12-28',kind:'Gelir',amount:1000},{id:'b',site:'site2',date:'2026-12-28',kind:'Gider',amount:200}];db.fuel=[{id:'c',site:'site2',date:'2026-12-28',vehicle:'TEST PLAKA',amount:100}];site='site1'");
-assert.equal(run("sharedCash().balance"),700);run("site='all'");assert.equal(run("sharedCash().balance"),700);assert.ok(run("listPage('cash')").includes('TEST PLAKA'));assert.ok(run("home()").includes('Ortak kasa'));console.log('Shared cash tests passed');
+run("db.sites.push({id:'site2',name:'İkinci Şantiye'});db.cash=[{id:'a',site:'site1',date:'2026-12-28',kind:'Gelir',amount:1000},{id:'b',site:'site2',date:'2026-12-28',kind:'Gider',amount:200},{id:'d',site:'site2',date:'2026-12-28',kind:'Gelir',amount:500}];db.fuel=[{id:'c',site:'site2',date:'2026-12-28',vehicle:'TEST PLAKA',amount:100}];site='site1'");
+assert.equal(run("siteCash('site1').balance"),1000);assert.equal(run("siteCash('site2').balance"),200);assert.ok(!run("listPage('cash')").includes('TEST PLAKA'));run("site='site2'");assert.ok(run("listPage('cash')").includes('TEST PLAKA'));run("site='all'");assert.ok(run("home()").includes('İkinci Şantiye'));assert.equal(run("siteCash('site1').balance"),1000);console.log('Separate cash tests passed');
