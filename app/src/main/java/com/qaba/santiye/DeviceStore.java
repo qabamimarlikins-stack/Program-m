@@ -15,6 +15,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
 final class DeviceStore {
+ static final String QABA_ENDPOINT="https://qaba-santiye-yonetim.tetherev-0100.chatgpt.site";
  private static final String KEY="qaba_alert_key_v1";
  private final SharedPreferences prefs;
  DeviceStore(Context c){prefs=c.getSharedPreferences("qaba_private",Context.MODE_PRIVATE);}
@@ -23,7 +24,7 @@ final class DeviceStore {
    return "https://"+host.toLowerCase();
   }catch(Exception e){return "";}
  }
- String endpoint(){return prefs.getString("endpoint","");}
+ String endpoint(){return QABA_ENDPOINT;}
  void setEndpoint(String endpoint){prefs.edit().putString("endpoint",endpoint).apply();}
  private SecretKey key() throws Exception {
   KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);

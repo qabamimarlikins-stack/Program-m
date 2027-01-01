@@ -28,11 +28,11 @@ jobs:
       - name: Verify APK signature
         run: |
           mkdir -p deliverable
-          cp app/build/outputs/apk/debug/app-debug.apk deliverable/QABA-Santiye-v1.0.0.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose deliverable/QABA-Santiye-v1.0.0.apk
-          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging deliverable/QABA-Santiye-v1.0.0.apk | head -10
+          cp app/build/outputs/apk/debug/app-debug.apk deliverable/QABA-Santiye-v1.0.1.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose deliverable/QABA-Santiye-v1.0.1.apk
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging deliverable/QABA-Santiye-v1.0.1.apk | head -10
       - uses: actions/upload-artifact@v4
         with:
-          name: QABA-Santiye-v1.0.0
-          path: deliverable/QABA-Santiye-v1.0.0.apk
+          name: QABA-Santiye-v1.0.1
+          path: deliverable/QABA-Santiye-v1.0.1.apk
           retention-days: 7
