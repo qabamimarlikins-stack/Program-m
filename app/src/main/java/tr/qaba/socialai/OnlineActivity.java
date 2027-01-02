@@ -37,11 +37,15 @@ public final class OnlineActivity extends Activity {
   LinearLayout bar=new LinearLayout(this);bar.setOrientation(LinearLayout.HORIZONTAL);bar.setGravity(Gravity.CENTER_VERTICAL);bar.setPadding(dp(14),dp(4),dp(8),dp(4));
   TextView title=new TextView(this);title.setText("QABA  •  SOCIAL AI");title.setTextColor(Color.WHITE);title.setTextSize(14);title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);bar.addView(title,new LinearLayout.LayoutParams(0,dp(44),1f));
   Button refresh=new Button(this);refresh.setText("Yenile");refresh.setTextSize(12);refresh.setTextColor(Color.WHITE);refresh.setBackgroundColor(dark);refresh.setOnClickListener(v->web.reload());bar.addView(refresh,new LinearLayout.LayoutParams(dp(70),dp(44)));
-  Button local=new Button(this);local.setText("Cihazda");local.setTextSize(12);local.setTextColor(Color.WHITE);local.setBackgroundColor(dark);local.setOnClickListener(v->startActivity(new Intent(this,MainActivity.class)));bar.addView(local,new LinearLayout.LayoutParams(dp(78),dp(44)));
+  Button local=new Button(this);local.setText("Cihazda");local.setTextSize(12);local.setTextColor(Color.WHITE);local.setBackgroundColor(dark);local.setOnClickListener(v->finish());bar.addView(local,new LinearLayout.LayoutParams(dp(78),dp(44)));
   content.addView(bar,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,dp(52)));
   web=new WebView(this);content.addView(web,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,0,1));setContentView(content);
   WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(true);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setJavaScriptCanOpenWindowsAutomatically(false);s.setSupportMultipleWindows(false);
-  CookieManager.getInstance().setAcceptCookie(true);
+  // Respect the provider's session lifetime. Never store passwords or copy
+  // credentials from another app. Retain provider-issued persistent cookies.
+  CookieManager cookies=CookieManager.getInstance();
+  cookies.setAcceptCookie(true);
+  cookies.flush();
   // This WebView contains no native JavaScript bridge. Provider sign-in pages cannot access native file or clipboard interfaces.
   web.setWebViewClient(new WebViewClient(){
    @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){Uri u=req.getUrl();if(!req.isForMainFrame())return false;String h=u.getHost();if("https".equals(u.getScheme())&&(HOST.equals(h)||"auth.openai.com".equals(h)||"chatgpt.com".equals(h)||"accounts.google.com".equals(h)||"login.microsoftonline.com".equals(h)||"appleid.apple.com".equals(h)))return false;if("https".equals(u.getScheme())){try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(ActivityNotFoundException e){Toast.makeText(OnlineActivity.this,"Bağlantı açılamadı.",Toast.LENGTH_SHORT).show();}}return true;}
@@ -58,6 +62,8 @@ public final class OnlineActivity extends Activity {
  }
  private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+0.5f);}
  @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==PICK&&files!=null){ValueCallback<Uri[]> f=files;files=null;f.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result,data));}}
+ @Override protected void onPause(){CookieManager.getInstance().flush();super.onPause();}
+ @Override protected void onStop(){CookieManager.getInstance().flush();super.onStop();}
  @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);web.saveState(state);}
  @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
  @Override protected void onDestroy(){if(files!=null)files.onReceiveValue(null);web.destroy();super.onDestroy();}

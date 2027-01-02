@@ -12,6 +12,11 @@ import android.os.Bundle;
 import android.util.Base64;
 import android.webkit.*;
 import android.widget.Toast;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Button;
+import android.view.Gravity;
+import android.view.ViewGroup;
 import java.io.*;
 import java.util.HashMap;
 import java.util.Map;
@@ -29,7 +34,35 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setStatusBarColor(Color.rgb(23,33,28));getWindow().setNavigationBarColor(Color.rgb(23,33,28));
-        web=new WebView(this);web.setBackgroundColor(Color.rgb(244,245,241));setContentView(web);
+        // Local workspace is always available immediately, without account or email.
+        final int dark=Color.rgb(23,33,28);
+        LinearLayout content=new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setBackgroundColor(dark);
+        LinearLayout bar=new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(14),dp(3),dp(8),dp(3));
+        TextView label=new TextView(this);
+        label.setText("CİHAZDA • QABA");
+        label.setTextColor(Color.WHITE);
+        label.setTextSize(12);
+        label.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        bar.addView(label,new LinearLayout.LayoutParams(0,dp(44),1f));
+        label.setGravity(Gravity.CENTER_VERTICAL);
+        Button live=new Button(this);
+        live.setText("Canlı Instagram");
+        live.setAllCaps(false);
+        live.setTextSize(13);
+        live.setTextColor(dark);
+        live.setBackgroundColor(Color.rgb(230,230,218));
+        live.setOnClickListener(v->startActivity(new Intent(this,OnlineActivity.class)));
+        bar.addView(live,new LinearLayout.LayoutParams(dp(154),dp(44)));
+        content.addView(bar,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,dp(52)));
+        web=new WebView(this);
+        web.setBackgroundColor(Color.rgb(244,245,241));
+        content.addView(web,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,0,1));
+        setContentView(content);
         WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);s.setAllowContentAccess(true);s.setAllowFileAccessFromFileURLs(false);s.setAllowUniversalAccessFromFileURLs(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setSupportMultipleWindows(false);s.setJavaScriptCanOpenWindowsAutomatically(false);
@@ -49,6 +82,7 @@ public final class MainActivity extends Activity {
         });
         if(state==null)web.loadUrl(ORIGIN+"/");else if(web.restoreState(state)==null) web.loadUrl(ORIGIN+"/");
     }
+    private int dp(int n){return (int)(n*getResources().getDisplayMetrics().density+0.5f);}
     private boolean allowedLocal(Uri u){return "https".equals(u.getScheme())&&"app.qaba.local".equals(u.getHost())&&(u.getPort()==-1||u.getPort()==443);}
     private WebResourceResponse deny(){return new WebResourceResponse("text/plain","utf-8",403,"Forbidden",new HashMap<>(),new ByteArrayInputStream(new byte[0]));}
     private void openExternal(Uri uri){try{startActivity(new Intent(Intent.ACTION_VIEW,uri));}catch(ActivityNotFoundException e){Toast.makeText(this,"Bu bağlantıyı açacak uygulama bulunamadı.",Toast.LENGTH_SHORT).show();}}
