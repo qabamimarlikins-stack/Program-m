@@ -1,0 +1,42 @@
+name: QABA Social AI Android
+on:
+  push:
+    branches: [qaba-social-ai-android]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and sign Android APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          BT="$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          PLATFORM="$(find "$SDK/platforms" -mindepth 1 -maxdepth 1 -type d -name 'android-*' | grep -E 'android-[0-9]+$' | sort -V | tail -1)"
+          echo "Build tools: $BT; Platform: $PLATFORM"
+          test -f "$PLATFORM/android.jar"
+          test -x "$BT/aapt2"
+          mkdir -p build/classes build/dex build/compiled build/output
+          "$BT/aapt2" compile --dir app/src/main/res -o build/compiled/resources.zip
+          "$BT/aapt2" link --manifest app/src/main/AndroidManifest.xml -I "$PLATFORM/android.jar" -o build/resources.apk -A app/src/main/assets build/compiled/resources.zip
+          javac -encoding UTF-8 -source 8 -target 8 -classpath "$PLATFORM/android.jar" -d build/classes $(find app/src/main/java -name '*.java')
+          jar cf build/classes.jar -C build/classes .
+          "$BT/d8" --min-api 26 --lib "$PLATFORM/android.jar" --output build/dex build/classes.jar
+          cp build/resources.apk build/unsigned.apk
+          (cd build/dex && zip -q ../unsigned.apk classes.dex)
+          "$BT/zipalign" -p -f 4 build/unsigned.apk build/aligned.apk
+          keytool -genkeypair -keystore build/apk-debug.jks -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=QABA Development, O=Android, C=TR'
+          "$BT/apksigner" sign --ks build/apk-debug.jks --ks-pass pass:android --key-pass pass:android --out build/output/QABA-Social-AI-v1.0.0.apk build/aligned.apk
+          "$BT/apksigner" verify --verbose build/output/QABA-Social-AI-v1.0.0.apk
+          "$BT/aapt" dump badging build/output/QABA-Social-AI-v1.0.0.apk | head -10
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QABA-Social-AI-v1.0.0
+          path: build/output/QABA-Social-AI-v1.0.0.apk
+          if-no-files-found: error
+          retention-days: 30
