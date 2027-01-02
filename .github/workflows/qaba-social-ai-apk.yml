@@ -31,12 +31,12 @@ jobs:
           (cd build/dex && zip -q ../unsigned.apk classes.dex)
           "$BT/zipalign" -p -f 4 build/unsigned.apk build/aligned.apk
           keytool -genkeypair -keystore build/apk-debug.jks -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=QABA Development, O=Android, C=TR'
-          "$BT/apksigner" sign --ks build/apk-debug.jks --ks-pass pass:android --key-pass pass:android --out build/output/QABA-Social-AI-v1.0.0.apk build/aligned.apk
-          "$BT/apksigner" verify --verbose build/output/QABA-Social-AI-v1.0.0.apk
-          "$BT/aapt" dump badging build/output/QABA-Social-AI-v1.0.0.apk | head -10
+          "$BT/apksigner" sign --ks build/apk-debug.jks --ks-pass pass:android --key-pass pass:android --out build/output/QABA-Social-AI-v1.1.0.apk build/aligned.apk
+          "$BT/apksigner" verify --verbose build/output/QABA-Social-AI-v1.1.0.apk
+          "$BT/aapt" dump badging build/output/QABA-Social-AI-v1.1.0.apk | head -10
       - uses: actions/upload-artifact@v4
         with:
-          name: QABA-Social-AI-v1.0.0
-          path: build/output/QABA-Social-AI-v1.0.0.apk
+          name: QABA-Social-AI-v1.1.0
+          path: build/output/QABA-Social-AI-v1.1.0.apk
           if-no-files-found: error
           retention-days: 30
